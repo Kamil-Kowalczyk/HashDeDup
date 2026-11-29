@@ -37,6 +37,17 @@ services:
     volumes:
       - files:/app/files
 
+  go-worker: 
+    build: ./go-worker
+    env_file: 
+      - common.env
+    depends_on:
+      redis:
+        condition: service_healthy
+    networks:
+      - worker-net
+    volumes: 
+      - files:/app/files
 networks:
   worker-net:
     driver: bridge
