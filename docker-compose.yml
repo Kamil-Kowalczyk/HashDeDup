@@ -47,7 +47,9 @@ services:
     networks:
       - worker-net
     volumes: 
-      - files:/app/files
+      - files:/app/files:ro
+    restart: always
+    
 networks:
   worker-net:
     driver: bridge
