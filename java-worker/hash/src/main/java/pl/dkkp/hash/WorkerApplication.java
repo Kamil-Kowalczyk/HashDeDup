@@ -1,6 +1,5 @@
 package pl.dkkp.hash;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import io.lettuce.core.api.StatefulRedisConnection;
 import io.lettuce.core.api.async.RedisAsyncCommands;
@@ -9,6 +8,7 @@ import io.lettuce.core.pubsub.StatefulRedisPubSubConnection;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.util.Map;
 import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ThreadPoolExecutor;
@@ -22,7 +22,12 @@ public class WorkerApplication {
         RedisManager redisManager = new RedisManager(properties.getRedisHost(), properties.getRedisPort());
         CountDownLatch shutdownLatch = new CountDownLatch(1);
         ObjectMapper objectMapper = new ObjectMapper();
-        try (ThreadPoolExecutor executor = new ThreadPoolExecutor(8, 8, 30, TimeUnit.SECONDS, new ArrayBlockingQueue<>(1000))) {
+        Map<HashAlgorithm, HashingStrategy> strategies = Map.of(
+                HashAlgorithm.MD5, new MD5Hash(),
+                HashAlgorithm.SHA1, new SHA1Hash(),
+                HashAlgorithm.SHA2, new SHA2Hash()
+        );
+        try (ThreadPoolExecutor executor = new ThreadPoolExecutor(4, 4, 30, TimeUnit.SECONDS, new ArrayBlockingQueue<>(1000))) {
             try (StatefulRedisPubSubConnection<String, String> pubSubConnection = redisManager.connectPubSub();
                  StatefulRedisConnection<String, String> pubConnection = redisManager.connect()) {
                 executor.allowCoreThreadTimeOut(true);
@@ -37,7 +42,8 @@ public class WorkerApplication {
                                     objectMapper,
                                     asyncCommands,
                                     properties.getRedisResultChannel(),
-                                    properties.getFilesDir()
+                                    properties.getFilesDir(),
+                                    strategies
                             );
                             executor.execute(task);
                         } catch (Exception e) {
