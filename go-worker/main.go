@@ -2,10 +2,13 @@ package main
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"log"
 
+	"go-worker/models"
 	"go-worker/redis"
+	"go-worker/worker"
 )
 
 func main() {
@@ -26,11 +29,22 @@ func main() {
 	fmt.Println("Listening on channel: ", cfg.RedisTaskChannel)
 
 	for msg := range sub.Channel() {
-		fmt.Println("Received: ", msg.Payload)
+		var req models.TaskRequest
 
-		err := manager.Publish(ctx, cfg.RedisResultChannel, []byte("ok"))
+		// JSON -> struktura; &req, żeby funkcja mogła ją wypełnić
+		if err := json.Unmarshal([]byte(msg.Payload), &req); err != nil {
+			log.Println("zły JSON:", err)
+			continue
+		}
+		res := worker.Process(req, cfg.FilesDir, cfg.WorkerID)
+
+		data, err := json.Marshal(res) // struktura -> JSON
 		if err != nil {
-			log.Println("Publish error:", err)
+			log.Println("serializacja:", err)
+			continue
+		}
+		if err := manager.Publish(ctx, cfg.RedisResultChannel, data); err != nil {
+			log.Println("publikacja:", err)
 		}
 	}
 
