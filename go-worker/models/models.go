@@ -1,4 +1,4 @@
-package main
+package models
 
 type TaskRequest struct {
 	JobID 		string `json:"jobId"`

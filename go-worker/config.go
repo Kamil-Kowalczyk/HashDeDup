@@ -8,6 +8,7 @@ type Config struct {
     RedisTaskChannel string
     RedisResultChannel string
     FilesDir         string
+    WorkerID string
 }
 
 func LoadConfig() Config {
@@ -17,6 +18,7 @@ func LoadConfig() Config {
         RedisTaskChannel: getEnv("REDIS_GO_CHANNEL", "hash-go"),
         RedisResultChannel: getEnv("REDIS_GO_RESULT_CHANNEL", "go-worker-result"),
         FilesDir:         getEnv("FILES_DIR", "/app/files"),
+        WorkerID: getEnv("WORKER_ID", "go-worker-01"),
     }
 }
 
