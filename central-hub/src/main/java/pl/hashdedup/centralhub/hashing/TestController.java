@@ -21,7 +21,7 @@ import java.util.UUID;
 @RequestMapping("/api/")
 public class TestController {
     Logger logger = LoggerFactory.getLogger(TestController.class);
-    private @Value("${app.files.dir}") String directory;
+    private @Value("${app.storage.filesDir}") String directory;
     private HashTaskPublisher hashTaskPublisher;
 
     public TestController(HashTaskPublisher publisher) {
